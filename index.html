@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>白屏日志一键查询台</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Aliyun SLS Console Helper</p>
+          <h1 class="hero-title">白屏日志一键查询台</h1>
+          <p class="hero-copy">
+            把常用白屏排查语句整理成一个本地页面，直接选时间、点按钮，就能打开阿里云控制台对应查询。
+          </p>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="panel settings-panel">
+          <div class="panel-head">
+            <h2>基础配置</h2>
+            <p>默认已写入当前项目和日志库；如果后面迁移，只改这里。</p>
+          </div>
+
+          <div class="field-grid">
+            <label class="field">
+              <span>控制台地址</span>
+              <input
+                id="base-url"
+                type="text"
+                value="https://sls.console.aliyun.com/lognext/project/wshop-cloudflare/logsearch/access-log"
+              />
+            </label>
+
+            <label class="field">
+              <span>时间范围</span>
+              <select id="time-preset">
+                <option value="5m">最近 5 分钟</option>
+                <option value="15m">最近 15 分钟</option>
+                <option value="1h">最近 1 小时</option>
+                <option value="24h" selected>最近 24 小时</option>
+                <option value="custom">自定义</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>开始时间</span>
+              <input id="start-time" type="datetime-local" />
+            </label>
+
+            <label class="field">
+              <span>结束时间</span>
+              <input id="end-time" type="datetime-local" />
+            </label>
+          </div>
+
+          <div class="quick-tags">
+            <button class="tag-btn" data-preset="5m">5m</button>
+            <button class="tag-btn" data-preset="15m">15m</button>
+            <button class="tag-btn" data-preset="1h">1h</button>
+            <button class="tag-btn" data-preset="24h">24h</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2>查询预设</h2>
+            <p>分成统计、告警、归因三类；每一条都支持打开、复制 SQL、复制链接。</p>
+          </div>
+
+          <div id="query-groups" class="query-groups"></div>
+        </section>
+      </main>
+    </div>
+
+    <button id="scroll-to-top" class="btn-icon scroll-to-top" aria-label="回到顶部" title="回到顶部">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="18 15 12 9 6 15"></polyline>
+      </svg>
+    </button>
+
+    <div id="toast" class="toast" aria-live="polite"></div>
+
+    <template id="group-template">
+      <section class="group">
+        <div class="group-head">
+          <div>
+            <p class="group-kicker"></p>
+            <h3></h3>
+          </div>
+          <p class="group-note"></p>
+        </div>
+        <div class="cards"></div>
+      </section>
+    </template>
+
+    <template id="card-template">
+      <article class="query-card">
+        <header class="card-header query-card-head">
+          <div>
+            <h4 class="card-title"></h4>
+            <p class="card-desc"></p>
+          </div>
+          <span class="badge card-badge"></span>
+        </header>
+        <div class="code-container query-preview-shell collapsed">
+          <pre class="code-block query-preview" tabindex="0" aria-label="查询语句代码区域"></pre>
+        </div>
+        <footer class="card-actions">
+          <div class="actions-secondary">
+            <button class="btn btn-text action-toggle-preview" aria-label="展开代码块">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+              <span class="toggle-text">展开更多</span>
+            </button>
+          </div>
+          <div class="actions-primary">
+            <button class="btn btn-icon action-copy-link" aria-label="复制链接" title="复制链接">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+              </svg>
+            </button>
+            <button class="btn btn-icon action-copy-query" aria-label="复制查询语句" title="复制语句">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+            </button>
+            <button class="btn btn-solid action-open">打开查询</button>
+          </div>
+        </footer>
+      </article>
+    </template>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
